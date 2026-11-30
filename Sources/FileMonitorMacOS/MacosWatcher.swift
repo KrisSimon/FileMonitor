@@ -40,7 +40,11 @@ public final class MacosWatcher: WatcherProtocol, @unchecked Sendable {
         }
 
         fileWatcher.callback = { [self] event throws in
-            guard let url = URL(string: event.path), url.isDirectory == false else { return }
+            // A file path, not a URL string (see LinuxWatcher): `URL(string:)`
+            // only accepted FSEvents paths because Foundation on Darwin
+            // percent-encodes what it cannot parse.
+            let url = URL(fileURLWithPath: event.path)
+            guard url.isDirectory == false else { return }
             let path = event.path
 
             // Trust the kernel's FSEvent flag bits — they are authoritative
