@@ -20,10 +20,8 @@ public struct FileMonitorAsyncStreamExample {
             print("Run \(arguments.first ?? "program") <folder>")
             exit(1)
         }
-        guard let folderToWatch = URL(string: arguments[1]) else {
-            print("Folder '\(arguments[1])' is not an valid location.")
-            exit(1)
-        }
+        // A path, not a URL string: `URL(string:)` rejected folders with spaces.
+        let folderToWatch = URL(fileURLWithPath: arguments[1])
 
         let fileMonitor = FileMonitorAsyncStreamExample()
         try await fileMonitor.run(on: folderToWatch)

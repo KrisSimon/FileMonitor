@@ -23,7 +23,9 @@ public struct LinuxWatcher: WatcherProtocol, @unchecked Sendable {
     public func observe() throws {
         fsWatcher.watch(path: self.path.path, for: InotifyEventMask.inAllEvents) { fsEvent in
             //print("Mask: 0x\(String(format: "%08x", fsEvent.mask))")
-            guard let url = URL(string: self.path.path + "/" + fsEvent.name) else { return }
+            // A file path, not a URL string: `URL(string:)` returns nil for a
+            // name with an unescaped space, and the event was dropped silently.
+            let url = URL(fileURLWithPath: self.path.path + "/" + fsEvent.name)
 
             // Ignore directory changes
             if fsEvent.mask & InotifyEventMask.inIsDir.rawValue > 0 { return }
